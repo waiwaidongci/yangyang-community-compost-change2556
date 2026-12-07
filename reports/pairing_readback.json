@@ -1,0 +1,564 @@
+{
+  "headline_plan": {
+    "summary": {
+      "rule": {
+        "min_lag": 6,
+        "max_lag": 24,
+        "ideal_lag": 12,
+        "lag_unit": "slots"
+      },
+      "batch_count": 6,
+      "max_cardinality": 6,
+      "worst_deviation_slots": 4,
+      "worst_lags_slots": [
+        8
+      ],
+      "worst_batch_nos": [
+        "B01"
+      ],
+      "total_deviation_slots": 4,
+      "front_event_count": 6,
+      "rear_event_count": 14,
+      "front_unmatched_slots": [],
+      "rear_unmatched_slots": [
+        44,
+        63,
+        80,
+        81,
+        98,
+        102,
+        120,
+        142
+      ],
+      "objective": {
+        "lexicographic": [
+          "max_batch_count",
+          "min_max_abs_lag_minus_ideal",
+          "min_total_abs_deviation",
+          "lexicographic_slot_sequence"
+        ],
+        "ideal_lag": 12,
+        "free_edge_bottleneck": 4,
+        "locked_worst_deviation": 0,
+        "bottleneck_search_range": [
+          0,
+          12
+        ]
+      },
+      "note": "批数优先；同批数下最小化最远批次距常态12槽的偏差。"
+    },
+    "pairs": [
+      {
+        "batch_no": "B01",
+        "front_slot": 20,
+        "rear_slot": 28,
+        "lag_slots": 8,
+        "deviation_slots": 4,
+        "direction": "up",
+        "front_source": "demo:front-ledger-01",
+        "rear_source": "demo:rear-ledger-01",
+        "front_event_id": "demo:front-ledger-01",
+        "rear_event_id": "demo:rear-ledger-01",
+        "label_locked": false
+      },
+      {
+        "batch_no": "B02",
+        "front_slot": 38,
+        "rear_slot": 50,
+        "lag_slots": 12,
+        "deviation_slots": 0,
+        "direction": "up",
+        "front_source": "demo:front-ledger-02",
+        "rear_source": "demo:rear-ledger-03",
+        "front_event_id": "demo:front-ledger-02",
+        "rear_event_id": "demo:rear-ledger-03",
+        "label_locked": false
+      },
+      {
+        "batch_no": "B03",
+        "front_slot": 57,
+        "rear_slot": 69,
+        "lag_slots": 12,
+        "deviation_slots": 0,
+        "direction": "down",
+        "front_source": "demo:front-ledger-03",
+        "rear_source": "demo:rear-ledger-05",
+        "front_event_id": "demo:front-ledger-03",
+        "rear_event_id": "demo:rear-ledger-05",
+        "label_locked": false
+      },
+      {
+        "batch_no": "B04",
+        "front_slot": 74,
+        "rear_slot": 86,
+        "lag_slots": 12,
+        "deviation_slots": 0,
+        "direction": "up",
+        "front_source": "demo:front-ledger-04",
+        "rear_source": "demo:rear-ledger-08",
+        "front_event_id": "demo:front-ledger-04",
+        "rear_event_id": "demo:rear-ledger-08",
+        "label_locked": false
+      },
+      {
+        "batch_no": "B05",
+        "front_slot": 96,
+        "rear_slot": 108,
+        "lag_slots": 12,
+        "deviation_slots": 0,
+        "direction": "down",
+        "front_source": "demo:front-ledger-05",
+        "rear_source": "demo:rear-ledger-11",
+        "front_event_id": "demo:front-ledger-05",
+        "rear_event_id": "demo:rear-ledger-11",
+        "label_locked": false
+      },
+      {
+        "batch_no": "B06",
+        "front_slot": 118,
+        "rear_slot": 130,
+        "lag_slots": 12,
+        "deviation_slots": 0,
+        "direction": "up",
+        "front_source": "demo:front-ledger-06",
+        "rear_source": "demo:rear-ledger-13",
+        "front_event_id": "demo:front-ledger-06",
+        "rear_event_id": "demo:rear-ledger-13",
+        "label_locked": false
+      }
+    ]
+  },
+  "greedy_baseline": {
+    "pairs": [
+      [
+        20,
+        28,
+        8,
+        4
+      ],
+      [
+        38,
+        44,
+        6,
+        6
+      ],
+      [
+        57,
+        63,
+        6,
+        6
+      ],
+      [
+        74,
+        80,
+        6,
+        6
+      ],
+      [
+        96,
+        102,
+        6,
+        6
+      ],
+      [
+        118,
+        130,
+        12,
+        0
+      ]
+    ],
+    "batch_count": 6,
+    "worst_deviation": 6
+  },
+  "stakeholder_tradeoff": {
+    "receiver_max_count_greedy": {
+      "batch_count": 6,
+      "worst_deviation_slots": 6
+    },
+    "foreman_lex_optimum": {
+      "batch_count": 6,
+      "worst_deviation_slots": 4,
+      "bottleneck": 4
+    }
+  },
+  "labeling_and_late_repair": {
+    "initial_concurrent_label_errors": [],
+    "initial_board": {
+      "version": 6,
+      "batch_count": 6,
+      "rule": {
+        "min_lag": 6,
+        "max_lag": 24,
+        "ideal_lag": 12,
+        "lag_unit": "slots"
+      },
+      "batches": [
+        {
+          "batch_no": "B01",
+          "front_slot": 20,
+          "rear_slot": 28,
+          "lag_slots": 8,
+          "deviation_slots": 4,
+          "direction": "up",
+          "labeler": "贴签员-1"
+        },
+        {
+          "batch_no": "B02",
+          "front_slot": 38,
+          "rear_slot": 50,
+          "lag_slots": 12,
+          "deviation_slots": 0,
+          "direction": "up",
+          "labeler": "贴签员-2"
+        },
+        {
+          "batch_no": "B03",
+          "front_slot": 57,
+          "rear_slot": 69,
+          "lag_slots": 12,
+          "deviation_slots": 0,
+          "direction": "down",
+          "labeler": "贴签员-3"
+        },
+        {
+          "batch_no": "B04",
+          "front_slot": 74,
+          "rear_slot": 86,
+          "lag_slots": 12,
+          "deviation_slots": 0,
+          "direction": "up",
+          "labeler": "贴签员-4"
+        },
+        {
+          "batch_no": "B05",
+          "front_slot": 96,
+          "rear_slot": 108,
+          "lag_slots": 12,
+          "deviation_slots": 0,
+          "direction": "down",
+          "labeler": "贴签员-5"
+        },
+        {
+          "batch_no": "B06",
+          "front_slot": 118,
+          "rear_slot": 130,
+          "lag_slots": 12,
+          "deviation_slots": 0,
+          "direction": "up",
+          "labeler": "贴签员-6"
+        }
+      ],
+      "front_slot_labels": {
+        "20": "B01",
+        "38": "B02",
+        "57": "B03",
+        "74": "B04",
+        "96": "B05",
+        "118": "B06"
+      },
+      "rear_slot_labels": {
+        "28": "B01",
+        "50": "B02",
+        "69": "B03",
+        "86": "B04",
+        "108": "B05",
+        "130": "B06"
+      }
+    },
+    "repaired_plan": {
+      "summary": {
+        "rule": {
+          "min_lag": 6,
+          "max_lag": 24,
+          "ideal_lag": 12,
+          "lag_unit": "slots"
+        },
+        "batch_count": 7,
+        "max_cardinality": 7,
+        "worst_deviation_slots": 4,
+        "worst_lags_slots": [
+          8
+        ],
+        "worst_batch_nos": [
+          "B01"
+        ],
+        "total_deviation_slots": 4,
+        "front_event_count": 7,
+        "rear_event_count": 15,
+        "front_unmatched_slots": [],
+        "rear_unmatched_slots": [
+          44,
+          63,
+          80,
+          81,
+          98,
+          102,
+          120,
+          142
+        ],
+        "objective": {
+          "lexicographic": [
+            "max_batch_count",
+            "min_max_abs_lag_minus_ideal",
+            "min_total_abs_deviation",
+            "lexicographic_slot_sequence"
+          ],
+          "ideal_lag": 12,
+          "free_edge_bottleneck": 0,
+          "locked_worst_deviation": 4,
+          "bottleneck_search_range": [
+            0,
+            12
+          ]
+        },
+        "note": "批数优先；同批数下最小化最远批次距常态12槽的偏差。"
+      },
+      "pairs": [
+        {
+          "batch_no": "B01",
+          "front_slot": 20,
+          "rear_slot": 28,
+          "lag_slots": 8,
+          "deviation_slots": 4,
+          "direction": "up",
+          "front_source": "demo:front-ledger-01",
+          "rear_source": "demo:rear-ledger-01",
+          "front_event_id": "demo:front-ledger-01",
+          "rear_event_id": "demo:rear-ledger-01",
+          "label_locked": true
+        },
+        {
+          "batch_no": "B02",
+          "front_slot": 38,
+          "rear_slot": 50,
+          "lag_slots": 12,
+          "deviation_slots": 0,
+          "direction": "up",
+          "front_source": "demo:front-ledger-02",
+          "rear_source": "demo:rear-ledger-03",
+          "front_event_id": "demo:front-ledger-02",
+          "rear_event_id": "demo:rear-ledger-03",
+          "label_locked": true
+        },
+        {
+          "batch_no": "B03",
+          "front_slot": 57,
+          "rear_slot": 69,
+          "lag_slots": 12,
+          "deviation_slots": 0,
+          "direction": "down",
+          "front_source": "demo:front-ledger-03",
+          "rear_source": "demo:rear-ledger-05",
+          "front_event_id": "demo:front-ledger-03",
+          "rear_event_id": "demo:rear-ledger-05",
+          "label_locked": true
+        },
+        {
+          "batch_no": "B04",
+          "front_slot": 74,
+          "rear_slot": 86,
+          "lag_slots": 12,
+          "deviation_slots": 0,
+          "direction": "up",
+          "front_source": "demo:front-ledger-04",
+          "rear_source": "demo:rear-ledger-08",
+          "front_event_id": "demo:front-ledger-04",
+          "rear_event_id": "demo:rear-ledger-08",
+          "label_locked": true
+        },
+        {
+          "batch_no": "B05",
+          "front_slot": 96,
+          "rear_slot": 108,
+          "lag_slots": 12,
+          "deviation_slots": 0,
+          "direction": "down",
+          "front_source": "demo:front-ledger-05",
+          "rear_source": "demo:rear-ledger-11",
+          "front_event_id": "demo:front-ledger-05",
+          "rear_event_id": "demo:rear-ledger-11",
+          "label_locked": true
+        },
+        {
+          "batch_no": "B06",
+          "front_slot": 118,
+          "rear_slot": 130,
+          "lag_slots": 12,
+          "deviation_slots": 0,
+          "direction": "up",
+          "front_source": "demo:front-ledger-06",
+          "rear_source": "demo:rear-ledger-13",
+          "front_event_id": "demo:front-ledger-06",
+          "rear_event_id": "demo:rear-ledger-13",
+          "label_locked": true
+        },
+        {
+          "batch_no": "B07",
+          "front_slot": 150,
+          "rear_slot": 162,
+          "lag_slots": 12,
+          "deviation_slots": 0,
+          "direction": "up",
+          "front_source": "demo:late-front-07",
+          "rear_source": "demo:late-rear-15",
+          "front_event_id": null,
+          "rear_event_id": null,
+          "label_locked": false
+        }
+      ]
+    },
+    "new_pairs_committed_concurrently": [
+      {
+        "batch_no": "B07",
+        "front_slot": 150,
+        "rear_slot": 162,
+        "lag_slots": 12,
+        "deviation_slots": 0,
+        "direction": "up",
+        "front_source": "demo:late-front-07",
+        "rear_source": "demo:late-rear-15",
+        "front_event_id": null,
+        "rear_event_id": null,
+        "label_locked": false
+      }
+    ],
+    "late_commit_errors": [],
+    "final_board": {
+      "version": 7,
+      "batch_count": 7,
+      "rule": {
+        "min_lag": 6,
+        "max_lag": 24,
+        "ideal_lag": 12,
+        "lag_unit": "slots"
+      },
+      "batches": [
+        {
+          "batch_no": "B01",
+          "front_slot": 20,
+          "rear_slot": 28,
+          "lag_slots": 8,
+          "deviation_slots": 4,
+          "direction": "up",
+          "labeler": "贴签员-1"
+        },
+        {
+          "batch_no": "B02",
+          "front_slot": 38,
+          "rear_slot": 50,
+          "lag_slots": 12,
+          "deviation_slots": 0,
+          "direction": "up",
+          "labeler": "贴签员-2"
+        },
+        {
+          "batch_no": "B03",
+          "front_slot": 57,
+          "rear_slot": 69,
+          "lag_slots": 12,
+          "deviation_slots": 0,
+          "direction": "down",
+          "labeler": "贴签员-3"
+        },
+        {
+          "batch_no": "B04",
+          "front_slot": 74,
+          "rear_slot": 86,
+          "lag_slots": 12,
+          "deviation_slots": 0,
+          "direction": "up",
+          "labeler": "贴签员-4"
+        },
+        {
+          "batch_no": "B05",
+          "front_slot": 96,
+          "rear_slot": 108,
+          "lag_slots": 12,
+          "deviation_slots": 0,
+          "direction": "down",
+          "labeler": "贴签员-5"
+        },
+        {
+          "batch_no": "B06",
+          "front_slot": 118,
+          "rear_slot": 130,
+          "lag_slots": 12,
+          "deviation_slots": 0,
+          "direction": "up",
+          "labeler": "贴签员-6"
+        },
+        {
+          "batch_no": "B07",
+          "front_slot": 150,
+          "rear_slot": 162,
+          "lag_slots": 12,
+          "deviation_slots": 0,
+          "direction": "up",
+          "labeler": "贴签员-1"
+        }
+      ],
+      "front_slot_labels": {
+        "20": "B01",
+        "38": "B02",
+        "57": "B03",
+        "74": "B04",
+        "96": "B05",
+        "118": "B06",
+        "150": "B07"
+      },
+      "rear_slot_labels": {
+        "28": "B01",
+        "50": "B02",
+        "69": "B03",
+        "86": "B04",
+        "108": "B05",
+        "130": "B06",
+        "162": "B07"
+      }
+    }
+  },
+  "x14_approved_log_anchor": {
+    "sample_file": "xiaopu-yard-shift-X14.csv",
+    "window_slots": 9,
+    "metrics": {
+      "holdout_confirmed_share": 1.0,
+      "candidate_boundary_count": 3,
+      "confirmed_boundary_count": 3
+    },
+    "handoff_eligible": true,
+    "handoff_rule": {
+      "metric": "holdout_confirmed_share",
+      "operator": ">=",
+      "threshold": 0.67,
+      "success_action": "release_yard_shift_log_checks",
+      "fallback_action": "check_station_logger_alignment"
+    },
+    "weighing_confirmed_events": [
+      {
+        "slot": 43,
+        "direction": "up",
+        "direction_sign": 1,
+        "source": "cart_inbound_kg",
+        "strength": 8.634,
+        "event_id": "xp-log-043"
+      },
+      {
+        "slot": 88,
+        "direction": "up",
+        "direction_sign": 1,
+        "source": "cart_inbound_kg",
+        "strength": 6.797,
+        "event_id": "xp-log-088"
+      },
+      {
+        "slot": 133,
+        "direction": "down",
+        "direction_sign": -1,
+        "source": "cart_inbound_kg",
+        "strength": 14.03,
+        "event_id": "xp-log-133"
+      }
+    ]
+  },
+  "provenance_note": "仓库快照仅随附单棚日志 `xiaopu-yard-shift-X14.csv`；本回读使用与工单口径一致的确定性两棚示例台账 `src/domain/pairing_demo.py`（6 前 / 14 后，含诱饵与竞争边），真实两棚获批台账可经 `--input` 或 `/api/pairing/recommend` 接入。"
+}

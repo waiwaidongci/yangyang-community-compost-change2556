@@ -13,7 +13,7 @@ from src.enums import Role
 from src.errors import configure_errors
 from src.middleware import limit_body, request_context
 from src.models import audit
-from src.routes import auth, datasets, reviews, runs
+from src.routes import auth, datasets, pairing, reviews, runs
 from src.security import require
 
 
@@ -39,7 +39,7 @@ app = FastAPI(title=contract.TITLE, description=contract.WORKFLOW, version="1.0.
 configure_errors(app)
 app.middleware("http")(limit_body)
 app.middleware("http")(request_context)
-for router in (auth.router, datasets.router, runs.router, reviews.router):
+for router in (auth.router, datasets.router, runs.router, reviews.router, pairing.router):
     app.include_router(router, prefix="/api")
 
 
@@ -60,6 +60,13 @@ def workflow():
         "observation": contract.Observation.model_json_schema(),
         "parameters": contract.Parameters.model_json_schema(),
         "handoff_rule": decision.RULE, "handoff_route": "/api/runs/{run_id}/release/shift-log-windows",
+        "pairing": {
+            "recommend": "/api/pairing/recommend",
+            "demo_readback": "/api/pairing/demo",
+            "boards": "/api/pairing/boards",
+            "repare": "/api/pairing/boards/{board_id}/repare",
+            "pair_rule": {"min_lag": 6, "max_lag": 24, "ideal_lag": 12},
+        },
     }
 
 

@@ -1,0 +1,112 @@
+{
+  "description": "两棚串联换料确定性示例台账（与 scripts/pairing_readback.py 默认数据一致）",
+  "rule": {
+    "min_lag": 6,
+    "max_lag": 24,
+    "ideal_lag": 12
+  },
+  "front": [
+    {
+      "slot": 20,
+      "direction": "up",
+      "source": "demo:front-ledger-01"
+    },
+    {
+      "slot": 38,
+      "direction": "up",
+      "source": "demo:front-ledger-02"
+    },
+    {
+      "slot": 57,
+      "direction": "down",
+      "source": "demo:front-ledger-03"
+    },
+    {
+      "slot": 74,
+      "direction": "up",
+      "source": "demo:front-ledger-04"
+    },
+    {
+      "slot": 96,
+      "direction": "down",
+      "source": "demo:front-ledger-05"
+    },
+    {
+      "slot": 118,
+      "direction": "up",
+      "source": "demo:front-ledger-06"
+    }
+  ],
+  "rear": [
+    {
+      "slot": 28,
+      "direction": "up",
+      "source": "demo:rear-ledger-01"
+    },
+    {
+      "slot": 44,
+      "direction": "up",
+      "source": "demo:rear-ledger-02"
+    },
+    {
+      "slot": 50,
+      "direction": "up",
+      "source": "demo:rear-ledger-03"
+    },
+    {
+      "slot": 63,
+      "direction": "down",
+      "source": "demo:rear-ledger-04"
+    },
+    {
+      "slot": 69,
+      "direction": "down",
+      "source": "demo:rear-ledger-05"
+    },
+    {
+      "slot": 81,
+      "direction": "down",
+      "source": "demo:rear-ledger-06"
+    },
+    {
+      "slot": 80,
+      "direction": "up",
+      "source": "demo:rear-ledger-07"
+    },
+    {
+      "slot": 86,
+      "direction": "up",
+      "source": "demo:rear-ledger-08"
+    },
+    {
+      "slot": 98,
+      "direction": "up",
+      "source": "demo:rear-ledger-09"
+    },
+    {
+      "slot": 102,
+      "direction": "down",
+      "source": "demo:rear-ledger-10"
+    },
+    {
+      "slot": 108,
+      "direction": "down",
+      "source": "demo:rear-ledger-11"
+    },
+    {
+      "slot": 120,
+      "direction": "down",
+      "source": "demo:rear-ledger-12"
+    },
+    {
+      "slot": 130,
+      "direction": "up",
+      "source": "demo:rear-ledger-13"
+    },
+    {
+      "slot": 142,
+      "direction": "up",
+      "source": "demo:rear-ledger-14"
+    }
+  ]
+}

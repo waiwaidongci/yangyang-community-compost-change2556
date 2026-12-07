@@ -7,19 +7,24 @@
 ```text
 ├── backend/                   构建 FastAPI 服务和后台计算进程
 │   ├── migrations/            PostgreSQL 建表脚本，定义用户、数据集、计算任务和审核记录
-│   ├── scripts/               装载演示账号和样本数据
-│   │   └── seed_demo.py       创建演示用户并导入本项目的样本批次
+│   ├── scripts/               装载演示账号、样本数据与配法回读
+│   │   ├── seed_demo.py       创建演示用户并导入本项目的样本批次
+│   │   └── pairing_readback.py 生成两棚配法回读 Markdown/JSON 报告
+│   ├── tests/                 pairing 求解、贴签并发与 HTTP 接口测试（pytest）
+│   ├── pytest.ini             以 backend/ 为 pythonpath 的 pytest 配置
 │   ├── src/                   API 和后台任务共用的 Python 源码
 │   │   ├── app.py             FastAPI 应用入口，挂载路由和中间件
 │   │   ├── worker.py          后台进程入口，领取并执行队列中的计算任务
 │   │   ├── domain/            社区堆肥站交班记录变点定位的输入约束、算法和样本生成逻辑
 │   │   │   ├── contract.py    定义观测字段、取值范围和计算参数
 │   │   │   ├── algorithm.py   实现稳健双窗 CUSUM 变点检测
-│   │   │   └── fixture.py     生成演示用的合成观测数据
+│   │   │   ├── fixture.py     生成演示用的合成观测数据
+│   │   │   ├── pairing.py     两棚变点保序最优配对、贴签板与晚到重配
+│   │   │   └── pairing_demo.py 两棚配对确定性示例台账与 X14 提取锚点
 │   │   ├── models/            读写 PostgreSQL 中的用户、数据集、任务和审计记录
-│   │   ├── routes/            提供登录、数据集导入、任务查询和结果审核接口
-│   │   ├── schemas/           校验数据集和计算任务的请求字段
-│   │   └── services/          处理数据导入、执行计算，并导出审核通过的结果
+│   │   ├── routes/            提供登录、数据集导入、任务查询、结果审核和两棚配对接口
+│   │   ├── schemas/           校验数据集、计算任务和配对请求字段
+│   │   └── services/          处理数据导入、执行计算、导出审核结果和配对板注册表
 │   ├── Dockerfile             构建 API 和后台进程共用的镜像
 │   └── requirements.txt       后端 Python 依赖
 ├── gateway/                   Nginx 入口配置，将 HTTP 请求转发至后端 API
@@ -91,6 +96,41 @@ curl --fail http://127.0.0.1:18299/api/auth/login \
 | `cart_inbound_kg` | 0–300 |
 
 调优字段为 `window_slots`。可查阅 `backend/src/domain/algorithm.py` 中的拟合、指标和导出字段。`fixture.py` 固定模拟数据随机种子，作业保存输入哈希及算法参数。演示数据用于验证代码和交接流程，门槛为该模拟团队的验收设置。
+
+## 两棚串联换料配批与贴签交接
+
+审批通过的称重变点可继续用于两棚（前棚进料、后棚接料）串联换料认批。配对口径固化在 `backend/src/domain/pairing.py`：
+
+- 输入为两份**获批日志中经留出确认的称重变点**台账（槽号 + 涨跌方向）；`pairing.extract_weighing_events` 复用稳健双窗 CUSUM 的 scout/confirmation 三分行与 MAD 尺度，只保留发现与留出确认同向且过阈的称重峰值。
+- 合法配对：后棚槽号晚于前棚 **6–24 槽**，且两边**同涨或同跌**；每个变点至多用一次；按前棚槽号排序后后棚槽号严格递增（批序不颠倒、不交叉）。
+- 目标按岗位口径字典序优化：先**最大化配对批数**（接料员尽量认全），再在最大批数配法中**最小化 `max |滞后−12|`**（领班让偏得最远的一批也靠近平常 12 槽），随后最小化总偏差并以槽号序列确定性兜底。求解为保序网格 DP + 瓶颈二分，并与暴力枚举对拍。
+- `LabelBoard` 是线程安全贴签板：同一批号的两槽原子提交即**锁定不拆对**，重复提交幂等；槽位复用、批号冲突、交叉批序分别返回冲突/顺序错误。晚到记录并入全量台账后调用 `repare`，已贴批号与槽对作为强制锚点原样保留，仅重配未贴点，新批号延续发号；多线程并发贴签由同一把可重入锁与顺序校验守住批序。
+
+回读脚本（在 `backend/` 下）生成可直接贴班的表格与机器可读结果：
+
+```bash
+python3 scripts/pairing_readback.py                 # 确定性两棚示例台账 + X14 真实提取锚点
+python3 scripts/pairing_readback.py --input ledgers.json   # 接入真实两份获批变点台账
+```
+
+产物写入 `reports/pairing_readback.md`（配了哪些槽、认出几批、最远差几槽、贴签/晚到演示、X14 确认变点）与 `reports/pairing_readback.json`。随附示例台账为 6 个前棚点 / 14 个后棚点，最优配法认出 **6 批**，配对为 `(20→28, 38→50, 57→69, 74→86, 96→108, 118→130)`，滞后 `8/12/12/12/12/12` 槽，**最远差 12 槽基准 4 槽**（B01）；同批数的先到先配贪心基线最远差为 6 槽。仓库种子 `xiaopu-yard-shift-X14.csv` 是单棚日志，脚本第四节复算其默认窗口下 3 个留出确认称重变点（槽 43/88/133，涨/涨/跌，`holdout_confirmed_share=1.0`）作为提取链路锚点。
+
+HTTP 接口（需登录，读权限即可；路由前缀 `/api/pairing`）：
+
+```bash
+# 纯推荐回读
+curl --fail http://127.0.0.1:18299/api/pairing/recommend \
+  -H "Authorization: Bearer <token>" -H 'Content-Type: application/json' \
+  -d '{"front":[{"slot":20,"direction":"up"},{"slot":38,"direction":"up"}],"rear":[{"slot":28,"direction":"up"},{"slot":50,"direction":"up"}]}'
+# 开贴签板 -> 按计划贴签 / 并发 commit / 晚到 repare / 回读
+curl --fail -X POST http://127.0.0.1:18299/api/pairing/boards -H "Authorization: Bearer <token>"
+curl --fail -X POST http://127.0.0.1:18299/api/pairing/boards/<board_id>/label-plan -H "Authorization: Bearer <token>" -H 'Content-Type: application/json' -d @plan.json
+curl --fail -X POST http://127.0.0.1:18299/api/pairing/boards/<board_id>/repare -H "Authorization: Bearer <token>" -H 'Content-Type: application/json' -d @late.json
+curl --fail http://127.0.0.1:18299/api/pairing/boards/<board_id>/readback -H "Authorization: Bearer <token>"
+curl --fail http://127.0.0.1:18299/api/pairing/demo -H "Authorization: Bearer <token>"
+```
+
+测试：`cd backend && python3 -m pytest tests/`（84 项，含 60 组随机实例暴力对拍、并发贴签竞速、晚到锁定重配与 API 生命周期）。
 
 ## 源码
 

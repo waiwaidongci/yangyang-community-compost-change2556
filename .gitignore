@@ -31,3 +31,5 @@ venv/
 target/
 *.o
 *.obj
+.pytest_cache/
+
