@@ -1,0 +1,87 @@
+name: yangyang-community-compost-change
+
+x-runtime: &runtime
+  image: yangyang-community-compost-change-api:local
+  init: true
+  environment:
+    DATABASE_URL: "postgresql://lab:${POSTGRES_PASSWORD:-local-lab-only}@db:5432/lab"
+    REDIS_URL: redis://redis:6379/0
+    JWT_SECRET: ${JWT_SECRET:-}
+    SEED_DEMO: ${SEED_DEMO:-false}
+    DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+
+services:
+  backend:
+    <<: *runtime
+    build: ./backend
+    container_name: ${COMPOSE_PROJECT_NAME:-yangyang-community-compost-change}-backend
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-19299}:8000"
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2).read()"]
+      start_period: 4s
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  worker:
+    <<: *runtime
+    container_name: ${COMPOSE_PROJECT_NAME:-yangyang-community-compost-change}-worker
+    command: ["python", "-m", "src.worker"]
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      backend: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "from pathlib import Path; import time; assert time.time()-Path('/tmp/worker-heartbeat').stat().st_mtime<30"]
+      interval: 2s
+      timeout: 2s
+      retries: 12
+      start_period: 3s
+  db:
+    image: postgres:16-alpine
+    container_name: ${COMPOSE_PROJECT_NAME:-yangyang-community-compost-change}-db
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_DB: lab
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-lab-only}
+    volumes:
+      - postgres_state:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${DB_PORT:-17799}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lab -d lab -h 127.0.0.1"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    container_name: ${COMPOSE_PROJECT_NAME:-yangyang-community-compost-change}-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_state:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+  gateway:
+    image: nginx:1.27-alpine
+    container_name: ${COMPOSE_PROJECT_NAME:-yangyang-community-compost-change}-gateway
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-18299}:8080"
+    volumes:
+      - ./gateway/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      backend: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/healthz"]
+      interval: 2s
+      timeout: 2s
+      retries: 12
+
+volumes:
+  postgres_state:
+  redis_state:
